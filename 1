@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                sh 'pip install -r requirements.txt'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'pytest test_app.py -v'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    pkill -f "python app.py" || true
+                    nohup python app.py &
+                    echo "App running on port 5000"
+                '''
+            }
+        }
+    }
+}
